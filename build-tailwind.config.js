@@ -1,7 +1,7 @@
 /** Config equivalente al que estaba embebido en index.html (CDN). */
 module.exports = {
   darkMode: 'class',
-  content: ['./content/*.html'],
+  content: ['./index.html', './citylive101.html'],
   theme: {
     extend: {
       fontFamily: {

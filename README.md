@@ -107,10 +107,12 @@ Ajustes rápidos, todos en `index.html`:
 
 ## 3.bis. El modelo BIM que se construye con el scroll
 
-`assets/js/bim-building.js` dibuja en canvas un modelo tridimensional en líneas
-—lenguaje de plano— que se levanta por fases: lote, cimentación, estructura
-nivel a nivel, envolvente y cubierta. Sustituyó al scrollytelling anterior, que
-volvía a barrer el mismo video del hero.
+`assets/js/bim-building.js` dibuja en canvas un modelo tridimensional que se
+levanta por fases: lote, cimentación, pórticos nivel a nivel, envolvente y
+cubierta. Columnas, vigas, pedestales y losas tienen más volumen visual. La
+fachada toma del render de CityLive101 el paño central de ladrillo y los
+ventanales por nivel. La secuencia Cimentación → Pórticos + losas → Envolvente
+se resalta a medida que el visitante avanza.
 
 - **Sin librerías 3D.** La proyección en perspectiva es propia (unas 40 líneas).
   Traer Three.js habrían sido ~600 KB para dibujar aristas. De paso salió GSAP,
@@ -126,6 +128,10 @@ volvía a barrer el mismo video del hero.
   elemento**: es lo que lo hace leer como documentación técnica y no como
   adorno. Las cotas se colocan fuera de la silueta proyectada, así que no se
   montan encima del edificio al girar la cámara.
+- **Sistema portante**: pedestales, zapatas, columnas, vigas y paños de losa se
+  dibujan en secuencia. Se conservan las cinco plantas, 13,50 m de altura, los
+  ejes y la modulación de 4 m. Los espesores dibujados son referencias visuales;
+  el modelo no reemplaza planos estructurales ni cálculos.
 
 Qué tocar (todo en `bim-building.js`):
 
@@ -139,6 +145,17 @@ Qué tocar (todo en `bim-building.js`):
 
 ⚠️ El lienzo va en `absolute inset-0` dentro del escenario, **no** dentro de un
 reparto flex: ahí se quedaba en altura 0 y el modelo no se veía.
+
+---
+
+## 4. Preparar la carpeta para SiteGround
+
+Ejecuta `npm run siteground`. Esto genera `siteground-upload/` con el sitio
+publicable y `prociv-siteground.zip` con `index.html` en la raíz del archivo y
+el `.htaccess` incluido. Sube el ZIP desde Site Tools → Site → File Manager,
+extráelo en `public_html` y verifica que el archivo oculto `.htaccess` haya
+quedado en esa carpeta. No se requiere Node en el servidor: el comando solo
+prepara el paquete local.
 
 ---
 
@@ -173,7 +190,7 @@ confirmación en pantalla; para que los datos lleguen a algún sitio hay que
 conectarlo a un endpoint (`fetch` con `POST`) o a un servicio tipo Formspree.
 
 Contacto ya publicado en el footer: Calle 101 #70G-53, Bogotá · WhatsApp y
-teléfono +57 324 650 8105 · contacto@prociv.co.
+teléfono +57 304 140 4444 · contacto@prociv.co.
 
 ---
 

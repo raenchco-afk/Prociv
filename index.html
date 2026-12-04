@@ -263,6 +263,15 @@
     .amen-op:hover { background: rgba(5,75,166,.07); }
     .amen-op:focus-visible { outline: 2px solid #4C94E8; outline-offset: -2px; }
 
+    /* Secuencia de obra del modelo BIM */
+    .bim-paso { color: #94A3B8; opacity: .48; transition: opacity .3s ease, color .3s ease; }
+    .bim-paso[data-estado="actual"] { color: #F8FAFC; opacity: 1; }
+    .bim-paso[data-estado="completa"] { color: #9FC6F5; opacity: .82; }
+    .bim-paso__numero { color: #4C94E8; font-variant-numeric: tabular-nums; }
+    .bim-paso__riel { display: block; height: 1px; margin-top: .5rem; background: rgba(255,255,255,.13); }
+    .bim-paso[data-estado="actual"] .bim-paso__riel { height: 2px; background: #4C94E8; box-shadow: 0 0 12px rgba(76,148,232,.55); }
+    .bim-paso[data-estado="completa"] .bim-paso__riel { background: rgba(76,148,232,.6); }
+
     /* Miniaturas de la galería */
     .galeria-min { opacity: .55; transition: opacity .25s ease, border-color .25s ease, transform .25s ease; }
     .galeria-min:hover { opacity: .9; }
@@ -467,7 +476,7 @@
              reparto flex y se quedaba en altura 0: el modelo no se veía. -->
         <canvas id="bimCanvas" class="absolute inset-0 w-full h-full"
                 role="img"
-                aria-label="Modelo tridimensional de CityLive101 que se construye por fases: lote, cimentación, estructura de cinco niveles, envolvente y cubierta ajardinada."></canvas>
+                aria-label="Modelo tridimensional conceptual de CityLive101: zapatas, pórticos de concreto y losas de cinco niveles, envolvente y cubierta ajardinada."></canvas>
 
         <div class="relative z-10 h-full flex flex-col pointer-events-none">
 
@@ -482,10 +491,34 @@
           </h2>
         </div>
 
-        <div class="flex-1"></div>
+        <div class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex items-center pointer-events-none">
+          <aside class="hidden md:block w-[250px] border-l border-brand-blueLight/50 pl-5 py-1" aria-label="Resumen del sistema estructural">
+            <p class="text-[10px] font-semibold tracking-[0.2em] uppercase text-brand-blueLight">Esquema estructural</p>
+            <p class="mt-3 text-sm font-semibold text-white">Pórticos de concreto</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-300">Cimentación, columnas, vigas y losas se integran en una secuencia de cinco niveles.</p>
+            <div class="mt-4 flex items-center gap-2 text-[10px] tracking-wider text-slate-400 uppercase">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-blueLight"></span>
+              <span>Geometría conceptual · secciones referenciales</span>
+            </div>
+          </aside>
+        </div>
 
         <!-- Rótulo de fase y avance de obra -->
         <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-10 sm:pb-14">
+          <ol id="bimSecuencia" class="grid grid-cols-3 max-w-2xl gap-4 mb-5" aria-label="Secuencia constructiva">
+            <li class="bim-paso" data-bim-etapa="CIMENTACIÓN" data-estado="pendiente">
+              <div class="flex items-baseline gap-2 text-[9px] sm:text-[10px] font-semibold tracking-[0.13em] uppercase"><span class="bim-paso__numero">01</span><span>Cimentación</span></div>
+              <span class="bim-paso__riel"></span>
+            </li>
+            <li class="bim-paso" data-bim-etapa="PÓRTICOS" data-estado="pendiente">
+              <div class="flex items-baseline gap-2 text-[9px] sm:text-[10px] font-semibold tracking-[0.13em] uppercase"><span class="bim-paso__numero">02</span><span>Pórticos + losas</span></div>
+              <span class="bim-paso__riel"></span>
+            </li>
+            <li class="bim-paso" data-bim-etapa="ENVOLVENTE" data-estado="pendiente">
+              <div class="flex items-baseline gap-2 text-[9px] sm:text-[10px] font-semibold tracking-[0.13em] uppercase"><span class="bim-paso__numero">03</span><span>Envolvente</span></div>
+              <span class="bim-paso__riel"></span>
+            </li>
+          </ol>
           <div class="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p id="bimFase" class="text-xs font-bold tracking-[0.28em] text-brand-blueLight uppercase tabular-nums">LOTE</p>
@@ -1072,7 +1105,7 @@
           <h4 class="text-white font-semibold text-sm mb-4 uppercase tracking-wider">Contacto Directo</h4>
           <ul class="space-y-2.5">
             <li>Calle 101 #70G-53, Bogotá, Colombia</li>
-            <li><a href="https://wa.me/573246508105" target="_blank" class="hover:text-brand-blueLight">WhatsApp: +57 324 650 8105</a></li>
+            <li><a href="https://wa.me/573041404444" target="_blank" rel="noopener noreferrer" class="hover:text-brand-blueLight">WhatsApp: +57 304 140 4444</a></li>
             <li><a href="mailto:contacto@prociv.co" class="hover:text-brand-blueLight">contacto@prociv.co</a></li>
           </ul>
         </div>

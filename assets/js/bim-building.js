@@ -18,6 +18,7 @@
   const AZUL       = '#054BA6';
   const AZUL_CLARO = '#4C94E8';
   const BLANCO     = '#F8FAFC';
+  const CONCRETO   = '#C6D2E0';
   const TENUE      = 'rgba(76, 148, 232, .28)';
 
   // ── Geometría del proyecto ────────────────────────────────────────────────
@@ -122,12 +123,72 @@
     // Zapatas en cada intersección de ejes: el arranque del pórtico.
     EJES_X.forEach(x => EJES_Z.forEach(z => {
       const s = 0.7 * suave(a);
+      const hZapata = 0.48 * suave(a);
+      // Zapata aislada con profundidad y caras visibles bajo la rasante.
+      L.poli([
+        { x: x - s, y: -hZapata, z: z - s }, { x: x + s, y: -hZapata, z: z - s },
+        { x: x + s, y: 0, z: z - s }, { x: x - s, y: 0, z: z - s }
+      ], CONCRETO, 0.8, a * 0.76, 'rgba(198,210,224,.24)');
+      L.poli([
+        { x: x + s, y: -hZapata, z: z - s }, { x: x + s, y: -hZapata, z: z + s },
+        { x: x + s, y: 0, z: z + s }, { x: x + s, y: 0, z: z - s }
+      ], CONCRETO, 0.8, a * 0.7, 'rgba(198,210,224,.16)');
       L.poli([
         { x: x - s, y: 0, z: z - s }, { x: x + s, y: 0, z: z - s },
         { x: x + s, y: 0, z: z + s }, { x: x - s, y: 0, z: z + s }
-      ], AZUL_CLARO, 1.2, a * 0.9);
+      ], AZUL_CLARO, 1.2, a * 0.9, 'rgba(76,148,232,.10)');
+      // Pedestal de arranque: da espesor al encuentro entre zapata y columna.
+      const h = 0.42 * suave(a), r = 0.23;
+      L.poli([
+        { x: x - r, y: 0, z: z - r }, { x: x + r, y: 0, z: z - r },
+        { x: x + r, y: h, z: z - r }, { x: x - r, y: h, z: z - r }
+      ], CONCRETO, 0.7, a * 0.72, 'rgba(198,210,224,.22)');
+      L.poli([
+        { x: x + r, y: 0, z: z - r }, { x: x + r, y: 0, z: z + r },
+        { x: x + r, y: h, z: z + r }, { x: x + r, y: h, z: z - r }
+      ], CONCRETO, 0.7, a * 0.65, 'rgba(198,210,224,.13)');
       L.linea({ x, y: -1.2 * a, z }, { x, y: 0, z }, AZUL_CLARO, 1, a * 0.5, [3, 3]);
     }));
+  }
+
+  // Secciones gráficas deliberadamente visibles para leer las piezas en pantalla.
+  // No sustituyen dimensiones ni detalles de planos estructurales.
+  function columna(L, x, y0, y1, z, a) {
+    if (y1 <= y0 || a <= 0) return;
+    const r = 0.22;
+    L.poli([
+      { x: x - r, y: y0, z: z - r }, { x: x + r, y: y0, z: z - r },
+      { x: x + r, y: y1, z: z - r }, { x: x - r, y: y1, z: z - r }
+    ], CONCRETO, 0.75, a * 0.95, 'rgba(198,210,224,.44)');
+    L.poli([
+      { x: x + r, y: y0, z: z - r }, { x: x + r, y: y0, z: z + r },
+      { x: x + r, y: y1, z: z + r }, { x: x + r, y: y1, z: z - r }
+    ], CONCRETO, 0.75, a * 0.86, 'rgba(198,210,224,.30)');
+    L.linea({ x, y: y0, z: z - r }, { x, y: y1, z: z - r }, BLANCO, 0.8, a * 0.68);
+  }
+
+  function vigaX(L, x0, x1, y, z, a) {
+    const h = 0.34, r = 0.20;
+    L.poli([
+      { x: x0, y: y - h, z: z - r }, { x: x1, y: y - h, z: z - r },
+      { x: x1, y, z: z - r }, { x: x0, y, z: z - r }
+    ], CONCRETO, 0.8, a * 0.9, 'rgba(198,210,224,.28)');
+    L.poli([
+      { x: x0, y: y - h, z: z - r }, { x: x0, y: y - h, z: z + r },
+      { x: x1, y: y - h, z: z + r }, { x: x1, y: y - h, z: z - r }
+    ], AZUL_CLARO, 0.65, a * 0.72, 'rgba(76,148,232,.18)');
+  }
+
+  function vigaZ(L, x, y, z0, z1, a) {
+    const h = 0.34, r = 0.20;
+    L.poli([
+      { x: x - r, y: y - h, z: z0 }, { x: x - r, y: y - h, z: z1 },
+      { x: x - r, y, z: z1 }, { x: x - r, y, z: z0 }
+    ], CONCRETO, 0.8, a * 0.84, 'rgba(198,210,224,.24)');
+    L.poli([
+      { x: x - r, y: y - h, z: z0 }, { x: x + r, y: y - h, z: z0 },
+      { x: x + r, y: y - h, z: z1 }, { x: x - r, y: y - h, z: z1 }
+    ], AZUL_CLARO, 0.65, a * 0.68, 'rgba(76,148,232,.16)');
   }
 
   function nivel(L, n, a) {
@@ -136,57 +197,95 @@
     const alto = base + ALTURA_PISO * suave(a);
 
     EJES_X.forEach(x => EJES_Z.forEach(z => {
-      L.linea({ x, y: base, z }, { x, y: alto, z }, BLANCO, 1.5, a);
+      columna(L, x, base, alto, z, a);
     }));
 
     if (a > 0.55) {                                   // las vigas cierran al final
       const av = tramo(a, 0.55, 1);
-      EJES_Z.forEach(z => L.linea(
-        { x: EJES_X[0], y: alto, z }, { x: EJES_X[EJES_X.length - 1], y: alto, z },
-        AZUL_CLARO, 1.2, av));
-      EJES_X.forEach(x => L.linea(
-        { x, y: alto, z: EJES_Z[0] }, { x, y: alto, z: EJES_Z[EJES_Z.length - 1] },
-        AZUL_CLARO, 1.2, av));
+      // Las vigas aparecen primero; después se completa la placa entre ejes.
+      EJES_Z.forEach(z => vigaX(L, EJES_X[0], EJES_X[EJES_X.length - 1], alto, z, av));
+      EJES_X.forEach(x => vigaZ(L, x, alto, EJES_Z[0], EJES_Z[EJES_Z.length - 1], av));
 
-      const c = [
-        { x: -ANCHO / 2, y: alto, z: -FONDO / 2 }, { x: ANCHO / 2, y: alto, z: -FONDO / 2 },
-        { x: ANCHO / 2, y: alto, z: FONDO / 2 },  { x: -ANCHO / 2, y: alto, z: FONDO / 2 }
-      ];
-      L.poli(c, BLANCO, 1.1, av * 0.85, 'rgba(5, 75, 166, .26)');
+      for (let ix = 0; ix < EJES_X.length - 1; ix++) {
+        for (let iz = 0; iz < EJES_Z.length - 1; iz++) {
+          const x0 = EJES_X[ix] + 0.16, x1 = EJES_X[ix + 1] - 0.16;
+          const z0 = EJES_Z[iz] + 0.16, z1 = EJES_Z[iz + 1] - 0.16;
+          const canto = 0.16;
+          // Canto frontal de la losa: da espesor perceptible a cada placa.
+          L.poli([
+            { x: x0, y: alto - canto, z: z0 }, { x: x1, y: alto - canto, z: z0 },
+            { x: x1, y: alto, z: z0 }, { x: x0, y: alto, z: z0 }
+          ], CONCRETO, 0.75, av * 0.88, 'rgba(198,210,224,.34)');
+          L.poli([
+            { x: x1, y: alto - canto, z: z0 }, { x: x1, y: alto - canto, z: z1 },
+            { x: x1, y: alto, z: z1 }, { x: x1, y: alto, z: z0 }
+          ], CONCRETO, 0.65, av * 0.72, 'rgba(198,210,224,.22)');
+          L.poli([
+            { x: x0, y: alto, z: z0 }, { x: x1, y: alto, z: z0 },
+            { x: x1, y: alto, z: z1 }, { x: x0, y: alto, z: z1 }
+          ], CONCRETO, 0.65, av * 0.8, 'rgba(198,210,224,.12)');
+        }
+      }
     }
   }
 
-  function envolvente(L, a) {
-    // Primero, las dos caras que dan al espectador se rellenan casi opacas.
-    // Sin esto se ve el interior entero a través de la fachada y el volumen
-    // se lee hueco: es la diferencia entre un alambre y un edificio.
-    const H = PISOS * ALTURA_PISO * Math.min(1, a * 1.15);
-    if (a > 0.02) {
-      L.poli([
-        { x: -ANCHO / 2, y: 0, z: -FONDO / 2 }, { x: ANCHO / 2, y: 0, z: -FONDO / 2 },
-        { x: ANCHO / 2, y: H, z: -FONDO / 2 },  { x: -ANCHO / 2, y: H, z: -FONDO / 2 }
-      ], 'rgba(76,148,232,.35)', 1, a, 'rgba(3, 14, 32, .82)');
-      L.poli([
-        { x: ANCHO / 2, y: 0, z: -FONDO / 2 }, { x: ANCHO / 2, y: 0, z: FONDO / 2 },
-        { x: ANCHO / 2, y: H, z: FONDO / 2 },  { x: ANCHO / 2, y: H, z: -FONDO / 2 }
-      ], 'rgba(76,148,232,.35)', 1, a, 'rgba(4, 18, 40, .88)');
+  function pañoLadrillo(L, x0, x1, y0, y1, z, a) {
+    L.poli([
+      { x: x0, y: y0, z }, { x: x1, y: y0, z },
+      { x: x1, y: y1, z }, { x: x0, y: y1, z }
+    ], '#A8735D', 0.75, a * 0.88, 'rgba(125,75,59,.48)');
+    // Pocas juntas finas: se percibe la materialidad sin convertir la fachada
+    // en una trama que compita con el pórtico.
+    for (let k = 1; k < 5; k++) {
+      const y = y0 + (y1 - y0) * k / 5;
+      L.linea({ x: x0, y, z: z - 0.005 }, { x: x1, y, z: z - 0.005 }, '#D4AD9A', 0.45, a * 0.28);
     }
+  }
 
-    // Sobre ese cuerpo, los paños: llenos de ladrillo y vanos de ventana.
+  function ventanal(L, x0, x1, y0, y1, z, a) {
+    if (x1 <= x0 || y1 <= y0) return;
+    L.poli([
+      { x: x0, y: y0, z }, { x: x1, y: y0, z },
+      { x: x1, y: y1, z }, { x: x0, y: y1, z }
+    ], '#9FC6F5', 0.9, a * 0.92, 'rgba(9,22,38,.86)');
+    const xm = (x0 + x1) / 2;
+    const yt = y0 + (y1 - y0) * 0.62;
+    L.linea({ x: xm, y: y0, z: z - 0.01 }, { x: xm, y: y1, z: z - 0.01 }, '#C8D8E8', 0.8, a * 0.72);
+    L.linea({ x: x0, y: yt, z: z - 0.01 }, { x: x1, y: yt, z: z - 0.01 }, '#C8D8E8', 0.8, a * 0.62);
+    L.linea({ x: x0, y: y0, z: z - 0.01 }, { x: x1, y: y0, z: z - 0.01 }, '#C8D8E8', 0.75, a * 0.62);
+  }
+
+  function envolvente(L, a) {
+    // La envolvente se monta nivel a nivel sobre el pórtico. La fachada
+    // principal retoma la composición del render: paño central en ladrillo,
+    // ventanales amplios y un lateral más contenido.
     for (let n = 0; n < PISOS; n++) {
       const an = tramo(a, n / PISOS * 0.7, n / PISOS * 0.7 + 0.3);
       if (an <= 0) continue;
-      const y0 = n * ALTURA_PISO + 0.15, y1 = (n + 1) * ALTURA_PISO - 0.15;
-      for (let i = 0; i < EJES_X.length - 1; i++) {
-        const x0 = EJES_X[i] + 0.35, x1 = EJES_X[i + 1] - 0.35, z = -FONDO / 2;
-        L.poli([{ x: x0, y: y0, z }, { x: x1, y: y0, z }, { x: x1, y: y1, z }, { x: x0, y: y1, z }],
-          AZUL_CLARO, 1, an * 0.85, 'rgba(76, 148, 232, .07)');
-        L.linea({ x: x0, y: (y0 + y1) / 2, z }, { x: x1, y: (y0 + y1) / 2, z }, AZUL_CLARO, 0.8, an * 0.4);
-      }
+      const y0 = n * ALTURA_PISO + 0.22, y1 = (n + 1) * ALTURA_PISO - 0.22;
+      const z = -FONDO / 2 - 0.025;
+
+      // Paños de vidrio en las dos crujías laterales.
+      [0, 2].forEach(i => {
+        const x0 = EJES_X[i] + 0.42, x1 = EJES_X[i + 1] - 0.42;
+        ventanal(L, x0, x1, y0 + 0.12, y1 - 0.12, z, an);
+      });
+
+      // Banda central de ladrillo con vano vertical, como en la fachada del proyecto.
+      const cx0 = EJES_X[1], cx1 = EJES_X[2], anchoVano = 1.7;
+      pañoLadrillo(L, cx0 + 0.12, cx1 - 0.12, y0, y1, z + 0.015, an);
+      ventanal(L, -anchoVano / 2, anchoVano / 2, y0 + 0.14, y1 - 0.14, z - 0.015, an);
+
+      // El lateral mantiene ventanas por nivel, con marco fino y lectura sobria.
       for (let i = 0; i < EJES_Z.length - 1; i++) {
-        const z0 = EJES_Z[i] + 0.35, z1 = EJES_Z[i + 1] - 0.35, x = ANCHO / 2;
-        L.poli([{ x, y: y0, z: z0 }, { x, y: y0, z: z1 }, { x, y: y1, z: z1 }, { x, y: y1, z: z0 }],
-          AZUL_CLARO, 1, an * 0.85, 'rgba(76, 148, 232, .07)');
+        const z0 = EJES_Z[i] + 0.55, z1 = EJES_Z[i + 1] - 0.55;
+        const x = ANCHO / 2 + 0.025;
+        L.poli([
+          { x, y: y0 + 0.12, z: z0 }, { x, y: y0 + 0.12, z: z1 },
+          { x, y: y1 - 0.12, z: z1 }, { x, y: y1 - 0.12, z: z0 }
+          ], '#9FC6F5', 0.8, an * 0.82, 'rgba(9,22,38,.80)');
+        L.linea({ x: x + 0.01, y: (y0 + y1) / 2, z: z0 },
+          { x: x + 0.01, y: (y0 + y1) / 2, z: z1 }, '#C8D8E8', 0.7, an * 0.55);
       }
     }
   }
@@ -281,29 +380,39 @@
   // Llamados de elemento con línea guía: nombran lo que se está montando en
   // ese punto de la obra.
   const LLAMADOS = [
-    { desde: 0.16, hasta: 0.34, p: { x: -6, y: 0.2, z: -9 },  txt: 'Zapata aislada · eje A-1' },
-    { desde: 0.34, hasta: 0.66, p: { x: -6, y: 5.4, z: -9 },  txt: 'Pórtico en concreto · ejes cada 4,00 m' },
-    { desde: 0.66, hasta: 0.88, p: { x: 0, y: 8.1, z: -9 },   txt: 'Fachada en ladrillo a la vista' },
-    { desde: 0.88, hasta: 1.01, p: { x: -3, y: 14.6, z: -6 }, txt: 'Cubierta ajardinada · terraza BBQ' }
+    { desde: 0.16, hasta: 0.34, p: { x: -6, y: 0.2, z: -9 },  txt: 'Zapata aislada · A1' },
+    { desde: 0.34, hasta: 0.66, p: { x: -6, y: 5.4, z: -9 },  txt: 'Pórtico de concreto · 4 m' },
+    { desde: 0.66, hasta: 0.88, p: { x: 0, y: 8.1, z: -9 },   txt: 'Ladrillo y ventanales' },
+    { desde: 0.88, hasta: 1.01, p: { x: -3, y: 13.4, z: -6 }, txt: 'Cubierta verde · BBQ' }
   ];
 
-  function llamados(L, p) {
+  function llamados(L, p, minModelo, maxModelo) {
     LLAMADOS.forEach(ll => {
       const t = Math.min(tramo(p, ll.desde, ll.desde + 0.05), 1 - tramo(p, ll.hasta - 0.04, ll.hasta));
       if (t <= 0.01) return;
       const q = L.pt(ll.p);
       const ctx2 = L.ctx;
+      const ancho = ctx2.canvas.clientWidth;
+      const resguardoIzquierdo = ancho > 768 ? 300 : 12;
+      const huecoIzq = minModelo - resguardoIzquierdo - 10;
+      const huecoDer = ancho - maxModelo - 14;
+      const izquierda = huecoIzq >= huecoDer;
+      const sentido = izquierda ? -1 : 1;
+      const xEtiqueta = izquierda ? Math.max(resguardoIzquierdo, minModelo - 10) : Math.min(ancho - 12, maxModelo + 12);
       ctx2.save();
       ctx2.globalAlpha = t;
       ctx2.strokeStyle = AZUL_CLARO; ctx2.lineWidth = 1;
       ctx2.beginPath();
       ctx2.arc(q.x, q.y, 3, 0, Math.PI * 2); ctx2.stroke();
       ctx2.beginPath();
-      ctx2.moveTo(q.x + 3, q.y); ctx2.lineTo(q.x + 34, q.y - 22); ctx2.lineTo(q.x + 150, q.y - 22);
+      ctx2.moveTo(q.x + sentido * 3, q.y);
+      ctx2.lineTo(q.x + sentido * 34, q.y - 22);
+      ctx2.lineTo(xEtiqueta, q.y - 22);
       ctx2.stroke();
       ctx2.fillStyle = BLANCO;
-      ctx2.font = '500 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx2.fillText(ll.txt, q.x + 38, q.y - 27);
+      ctx2.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx2.textAlign = izquierda ? 'right' : 'left';
+      ctx2.fillText(ll.txt, xEtiqueta + sentido * 4, q.y - 27);
       ctx2.restore();
     });
   }
@@ -311,9 +420,9 @@
   // Rótulos de fase con línea guía, en 2D sobre el lienzo.
   const FASES = [
     { hasta: 0.14, clave: 'LOTE',        txt: 'Implantación · 216 m² de lote' },
-    { hasta: 0.30, clave: 'CIMENTACIÓN', txt: 'Zapatas sobre ejes estructurales' },
-    { hasta: 0.66, clave: 'ESTRUCTURA',  txt: 'Pórticos y losas · 5 niveles' },
-    { hasta: 0.86, clave: 'ENVOLVENTE',  txt: 'Fachada en ladrillo y ventanales' },
+    { hasta: 0.30, clave: 'CIMENTACIÓN', txt: 'Zapatas aisladas · ejes estructurales' },
+    { hasta: 0.66, clave: 'PÓRTICOS',    txt: 'Pórticos, vigas y losas · 5 niveles' },
+    { hasta: 0.86, clave: 'ENVOLVENTE',  txt: 'Ladrillo a la vista y ventanales' },
     { hasta: 1.01, clave: 'CUBIERTA',    txt: 'Terraza y cubierta ajardinada' }
   ];
 
@@ -326,6 +435,7 @@
     const rotClave = document.getElementById('bimFase');
     const rotTexto = document.getElementById('bimFaseTexto');
     const barra = document.getElementById('bimBarra');
+    const secuencia = document.getElementById('bimSecuencia');
     if (!canvas || !escenario) return;
 
     const ctx = canvas.getContext('2d');
@@ -393,12 +503,22 @@
       cubierta(L, tramo(p, 0.80, 1.00));
       anotaciones(L, ctx, p, cxLienzo + minX * escala, cxLienzo + maxX * escala);
       escalaYNorte(L, tramo(p, 0.04, 0.14));
-      llamados(L, p);
+      llamados(L, p, cxLienzo + minX * escala, cxLienzo + maxX * escala);
 
       const f = faseDe(p);
       if (rotClave && rotClave.textContent !== f.clave) {
         rotClave.textContent = f.clave;
         rotTexto.textContent = f.txt;
+      }
+      if (secuencia) {
+        const pasos = secuencia.querySelectorAll('[data-bim-etapa]');
+        const actual = p < 0.10 ? -1 : p < 0.30 ? 0 : p < 0.66 ? 1 : p < 1 ? 2 : 3;
+        pasos.forEach((paso, i) => {
+          const estado = i < actual ? 'completa' : i === actual ? 'actual' : 'pendiente';
+          if (paso.dataset.estado !== estado) paso.dataset.estado = estado;
+          if (estado === 'actual') paso.setAttribute('aria-current', 'step');
+          else paso.removeAttribute('aria-current');
+        });
       }
       if (barra) barra.style.transform = `scaleX(${p.toFixed(3)})`;
     }
